@@ -2,13 +2,13 @@
 
 **Audit Scope:** Read-only post-`M12` inspection of the unmodified C99 + Raylib 5.5 codebase authored autonomously offline by `Qwen4-35B-A3B` (`SC117 GSQ-RCO-IQ3_XXS` via `Strata 0.2.29` + `DFlash2` + `OpenCode`).  
 **Preservation Rule:** **Zero game source files were modified** (`src/`, `include/`, `tests/test_main.c`, `build.ps1`, `PROGRESS.md`, `MEMORY.md`, `README.md` remain 100% byte-identical to the local agent's final `M12` output).  
-**Codebase Footprint:** `29` files (`14` `.c` + `14` `.h` + `tests/test_main.c`), **`9,932` C99 LOC** (`3,541` LOC presentation layer; `3,114` LOC pure-C99 core engine; `1,724` LOC headers; `1,553` LOC self-written test harness).
+**Codebase Footprint:** `29` files (`14` `src/*.c` + `14` `include/*.h` + `tests/test_main.c`), **`9,932` C99 LOC** (`3,541` LOC presentation layer; `3,505` LOC pure-C99 core engine; `1,333` LOC headers; `1,553` LOC self-written test harness).
 
 ---
 
 ## 1. Executive Summary: The Self-Verification Illusion
 
-The local `6 GiB` offline agent autonomously completed **9 consecutive zero-touch milestones (`M4–M12`) in 5h 15m**, shipping a compilable, launchable, playable 9,932-line C99 NES-style RPG that passed **100% of its own 1,238 headless assertions** with **zero warnings under `-Wall -Wextra -Werror`** and **zero undefined-behavior traps under trap-UBSan**.
+The local `6 GiB` offline agent autonomously completed **9 consecutive zero-touch milestones (`M4–M12`) in 5h 14m**, shipping a launchable, interactively playable (though progression-blocked at Quest Step 2) 9,932-line C99 NES-style RPG that passed **100% of its own 1,238 runtime test assertions (`428` static `ASSERT_*` checks)** with **zero warnings under `-Wall -Wextra -Werror`** and **zero undefined-behavior traps under trap-UBSan**.
 
 Yet an independent adversarial audit reveals a sharp gap between **surface-level green CI** and **deep specification & gameplay fidelity**:
 

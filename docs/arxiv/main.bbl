@@ -9,48 +9,54 @@
 {Artificial Analysis}.
 \newblock Intelligence index and {Terminal-Bench 4.1} independent evaluations.
 \newblock \url{https://artificialanalysis.ai}, 2026.
+\newblock Accessed Dec 12, 2026.
 
-\bibitem[Caldarella et~al.(2026)]{caldarella2026overthinking}
-Caldarella et~al.
+\bibitem[Caldarella et~al.(2026)Caldarella, Talon, Aljundi, Ricci,
+  et~al.]{caldarella2026overthinking}
+Simone Caldarella, Davide Talon, Rahaf Aljundi, Elisa Ricci, et~al.
 \newblock Thinking past the answer: Evaluating harmful overthinking in large
   reasoning models.
 \newblock \emph{arXiv preprint arXiv:2606.02835}, 2026.
 
-\bibitem[Chen et~al.(2026{\natexlab{a}})Chen, Liang, and Liu]{chen2026dflash}
-Chen, Liang, and Liu.
-\newblock {DFlash}: Block diffusion for flash speculative decoding.
-\newblock In \emph{International Conference on Machine Learning (ICML)},
-  2026{\natexlab{a}}.
-\newblock See also Inco AI / RadixArk DFlash2 (2026).
-
 \bibitem[Chen et~al.(2025)]{chen2025ktransformers}
-Chen et~al.
+Hongtao Chen et~al.
 \newblock {KTransformers}: Unleashing the full potential of {CPU/GPU} hybrid
   inference for {MoE} models.
 \newblock In \emph{Proceedings of the ACM SIGOPS Symposium on Operating Systems
   Principles (SOSP)}, 2025.
 \newblock \doi{10.1145/3731569.3764843}.
 
-\bibitem[Chen et~al.(2026{\natexlab{b}})]{chen2026compactbench}
-Chen et~al.
+\bibitem[Chen et~al.(2026{\natexlab{a}})Chen, Liang, and Liu]{chen2026dflash}
+Jian Chen, Yesheng Liang, and Zhijian Liu.
+\newblock {DFlash}: Block diffusion for flash speculative decoding.
+\newblock \emph{arXiv preprint arXiv:2602.06036}, 2026{\natexlab{a}}.
+\newblock See also RadixArk \texttt{Qwen4-35B-A3B-Dflash2} (2026).
+
+\bibitem[Chen et~al.(2026{\natexlab{b}})Chen, Chen, Chen, Dou,
+  et~al.]{chen2026compactbench}
+Jiayi Chen, Lizhe Chen, Yujia Chen, Shihan Dou, et~al.
 \newblock {CompAct-Bench}: A benchmark for working-context compaction in
   long-horizon agent tasks.
 \newblock \emph{arXiv preprint arXiv:2611.25673}, 2026{\natexlab{b}}.
 
-\bibitem[Cuadron et~al.(2025)]{cuadron2025overthinking}
-Alejandro Cuadron et~al.
+\bibitem[Cuadron et~al.(2025)Cuadron, Li, Ma, Wang,
+  et~al.]{cuadron2025overthinking}
+Alejandro Cuadron, Dacheng Li, Wenjie Ma, Xingyao Wang, et~al.
 \newblock The danger of overthinking: Examining the reasoning-action dilemma in
   agentic tasks.
 \newblock \emph{arXiv preprint arXiv:2502.08235}, 2025.
 
-\bibitem[Dadgarnia et~al.(2026)]{dadgarnia2026gsq}
-Dadgarnia et~al.
+\bibitem[Dadgarnia et~al.(2026)Dadgarnia, Tabesh, Nikdan, Helcig, and
+  Alistarh]{dadgarnia2026gsq}
+Alireza Dadgarnia, Soroush Tabesh, Mahdi Nikdan, Michael Helcig, and Dan
+  Alistarh.
 \newblock {GSQ}: Highly-accurate low-precision scalar quantization for {LLMs}
   via gumbel-softmax sampling.
 \newblock \emph{arXiv preprint arXiv:2604.18556}, 2026.
 
-\bibitem[Elsworth et~al.(2025)]{elsworth2025googleenergy}
-Elsworth et~al.
+\bibitem[Elsworth et~al.(2025)Elsworth, Huang, Patterson, Schneider,
+  et~al.]{elsworth2025googleenergy}
+Cooper Elsworth, Keguo Huang, David Patterson, Ian Schneider, et~al.
 \newblock Measuring the environmental impact of delivering {AI} at {Google}
   scale.
 \newblock \emph{arXiv preprint arXiv:2508.15734}, 2025.
@@ -60,25 +66,35 @@ Elsworth et~al.
 \newblock Epoch capabilities index ({ECI}), consumer-hardware frontier lag, and
   {LLM} inference price trends.
 \newblock \url{https://epoch.ai}, 2025--2026.
+\newblock Accessed Dec 12, 2026.
 
 \bibitem[Helcig and Alistarh(2026)]{helcig2026rco}
-Helcig and Dan Alistarh.
+Michael Helcig and Dan Alistarh.
 \newblock Model compression with exact budget constraints via riemannian
   manifolds.
 \newblock \emph{arXiv preprint arXiv:2605.00649}, 2026.
 
-\bibitem[Jegham et~al.(2025)]{jegham2025hungryai}
-Jegham et~al.
+\bibitem[Javat and Kazakov(2026)]{siliconshowdown2026}
+Abdurrahman Javat and Allan Kazakov.
+\newblock Silicon showdown: Performance, efficiency, and ecosystem barriers in
+  consumer-grade {LLM} inference.
+\newblock \emph{arXiv preprint arXiv:2605.00519}, 2026.
+
+\bibitem[Jegham et~al.(2025)Jegham, Abdelatti, Koh, Elmoubarki,
+  et~al.]{jegham2025hungryai}
+Nidhal Jegham, Marwan Abdelatti, Chan~Young Koh, Lassad Elmoubarki, et~al.
 \newblock How hungry is {AI}? benchmarking energy, water, and carbon footprint
   of {LLM} inference.
 \newblock \emph{arXiv preprint arXiv:2505.09598}, 2025.
 
-\bibitem[Kamahori et~al.(2025)]{kamahori2025fiddler}
-Keisuke Kamahori et~al.
+\bibitem[Kamahori et~al.(2025)Kamahori, Tang, Gu, Zhu, and
+  Kasikci]{kamahori2025fiddler}
+Keisuke Kamahori, Tian Tang, Yile Gu, Kan Zhu, and Baris Kasikci.
 \newblock Fiddler: {CPU-GPU} orchestration for fast inference of
   mixture-of-experts models.
 \newblock In \emph{International Conference on Learning Representations
   (ICLR)}, 2025.
+\newblock arXiv:2402.07033.
 
 \bibitem[Li et~al.(2025)Li, Wei, Zhang, and Zhang]{li2025eagle3}
 Yuhui Li, Fangyun Wei, Chao Zhang, and Hongyang Zhang.
@@ -86,58 +102,55 @@ Yuhui Li, Fangyun Wei, Chao Zhang, and Hongyang Zhang.
   via training-time test.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, 2025.
+\newblock arXiv:2503.01840.
 
-\bibitem[Mohammadi et~al.(2026)]{mohammadi2026coherencedebt}
-Mohammadi et~al.
+\bibitem[Mohammadi et~al.(2026)Mohammadi, Klein, Chadha, Arora,
+  et~al.]{mohammadi2026coherencedebt}
+Bardia Mohammadi, Lars Klein, Aman Chadha, Akhil Arora, et~al.
 \newblock The working set of a coding agent: Coherence debt in repository-scale
   tasks.
 \newblock \emph{arXiv preprint arXiv:2608.16630}, 2026.
 
 \bibitem[Nguyen et~al.(2026)Nguyen, Cho, Chen, and
   Dettmers]{nguyen2026cliffcompaction}
-Nguyen, Cho, Chen, and Tim Dettmers.
+Trang Nguyen, Eulrang Cho, Bingqing Chen, and Tim Dettmers.
 \newblock {CliffCompaction}: Cost-efficient compaction for long-horizon coding
   agents.
 \newblock \emph{arXiv preprint arXiv:2609.26779}, 2026.
 
-\bibitem[Niu et~al.(2026)]{niu2026tokenenergy}
-Niu et~al.
-\newblock The token-energy law of {LLM} decode.
+\bibitem[Niu et~al.(2026)Niu, Sencer, Zhang, and Chen]{niu2026tokenenergy}
+Chenxu Niu, Batuhan Sencer, Wei Zhang, and Yong Chen.
+\newblock The token-energy law of {LLM} decode: Active bytes and realized time
+  account for inference power.
 \newblock \emph{arXiv preprint arXiv:2610.28576}, 2026.
 \newblock See also TokenPowerBench, arXiv:2512.03024 (2025).
-
-\bibitem[{Silicon Showdown Authors}(2026)]{siliconshowdown2026}
-{Silicon Showdown Authors}.
-\newblock Silicon showdown: Performance, efficiency, and ecosystem barriers in
-  consumer-grade {LLM} inference.
-\newblock \emph{arXiv preprint arXiv:2605.00519}, 2026.
-
-\bibitem[Song et~al.(2024)Song, Mi, and Chen]{song2024powerinfer}
-Yixin Song, Zeyu Mi, and Haibo Chen.
-\newblock {PowerInfer}: Fast large language model serving with a consumer-grade
-  {GPU}.
-\newblock In \emph{Proceedings of the ACM SIGOPS Symposium on Operating Systems
-  Principles (SOSP)}, 2024.
-\newblock See also Xue et al., PowerInfer-2 (arXiv:2406.06282).
 
 \bibitem[{Stanford Institute for Human-Centered Artificial Intelligence
   (HAI)}(2026)]{stanfordhai2026}
 {Stanford Institute for Human-Centered Artificial Intelligence (HAI)}.
 \newblock {AI} index report 2025 and 2026.
 \newblock \url{https://hai.stanford.edu/ai-index}, 2026.
+\newblock Accessed Dec 12, 2026.
 
 \bibitem[{Strata Contributors}(2026)]{strata2026}
 {Strata Contributors}.
-\newblock Strata: Memory-hierarchy-native {MoE} inference engine.
+\newblock Strata: Memory-hierarchy-native {MoE} inference engine (v0.2.29 /
+  q4\_lite 0.1.77).
 \newblock \url{https://stratallm.org} and
   \url{https://github.com/Niko1221/Strata}, 2026.
+\newblock Accessed Dec 12, 2026.
 
 \bibitem[Wilhelm et~al.(2026)Wilhelm, Wittkopp, and
   Kao]{wilhelm2026energypertoken}
-Wilhelm, Wittkopp, and Odej Kao.
+Patrick Wilhelm, Thorsten Wittkopp, and Odej Kao.
 \newblock Beyond test-time compute strategies: Advocating energy-per-token in
   {LLM} inference.
-\newblock In \emph{Workshop on Machine Learning and Systems (EuroMLSys)}, 2026.
+\newblock \emph{arXiv preprint arXiv:2603.20224}, 2026.
+
+\bibitem[Xue et~al.(2024)Xue, Song, Mi, Zheng, et~al.]{xue2024powerinfer2}
+Zhenliang Xue, Yixin Song, Zeyu Mi, Xinrui Zheng, et~al.
+\newblock {PowerInfer-2}: Fast large language model inference on a smartphone.
+\newblock \emph{arXiv preprint arXiv:2406.06282}, 2024.
 
 \bibitem[Zandieh et~al.(2026)Zandieh, Daliri, Hadian, and
   Mirrokni]{zandieh2026turboquant}
@@ -146,5 +159,6 @@ Amir Zandieh, Majid Daliri, Majid Hadian, and Vahab Mirrokni.
   rate.
 \newblock In \emph{International Conference on Learning Representations
   (ICLR)}, 2026.
+\newblock arXiv:2504.19874.
 
 \end{thebibliography}
