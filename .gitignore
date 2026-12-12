@@ -1,0 +1,14 @@
+build/
+saves/
+*.exe
+*.o
+*.gcda
+*.gcno
+*.gcov
+docs/arxiv/*.aux
+docs/arxiv/*.blg
+docs/arxiv/*.log
+docs/arxiv/*.out
+docs/arxiv/main.pdf
+docs/arxiv/paper_final.pdf
+docs/arxiv/arxiv_submission.tar.gz

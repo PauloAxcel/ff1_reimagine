@@ -1,0 +1,398 @@
+\pdfoutput=1
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=0.8in,bottom=0.85in,left=0.66in,right=0.66in,columnsep=0.24in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\DisableLigatures[?,-]{encoding = *, family = tt*}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Subtle styling for inline code and callouts
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\gradeAzero}{\textcolor{red!75!black}{\textbf{A0}}}
+\newcommand{\gradeAone}{\textcolor{orange!75!black}{\textbf{A1}}}
+\newcommand{\gradeAtwo}{\textcolor{teal!80!black}{\textbf{A2}}}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+
+% ============================================================================
+% TITLE & AUTHOR
+% ============================================================================
+\title{\Large\bfseries Old Silicon, New Agents: Autonomous Offline Coding,\\
+Systems Optimization, and the Revival of Legacy GPUs}
+
+\author{
+  Paulo Alexandre de Carvalho Gomes\thanks{PhD, University of Birmingham (Alumnus); University of Zaragoza (Alumnus). ORCID: \href{https://orcid.org/0000-0003-2986-1157}{0000-0003-2986-1157}. Code and audit artifacts: \url{https://github.com/PauloAxcel/ff1_reimagine}. \emph{AI methodology disclosure:} all local C99 code (\code{M4}--\code{M12}) was authored 100\% offline by \code{Qwen4-35B-A3B}; a frontier cloud orchestrator (\code{Antigravity}) assisted with specification design, Phase~1 infrastructure debugging, telemetry parsing, and the read-only post-\code{M12} audit.}\\
+  Independent Researcher, Spain\\
+  {\small ORCID: \href{https://orcid.org/0000-0003-2986-1157}{\texttt{0000-0003-2986-1157}}}
+}
+
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+\begin{abstract}
+Running autonomous coding agents locally is widely assumed to require cloud APIs or workstation GPUs with 24--96~GiB of VRAM. We demonstrate that a five-year-old consumer laptop with \textbf{6,144~MiB of VRAM} (NVIDIA RTX~3060 Laptop, Ampere \code{sm\_86}) can run a \textbf{35B Mixture-of-Experts (MoE) + 20.5B Per-Layer Embedding (PLE)} model (\code{Qwen4-35B-A3B}, 3.25-bit \code{GSQ-RCO-IQ3\_XXS}, 55.5B inference parameters) \textbf{100\% offline} at \textbf{74.8--89.3~tok/s} controlled decode (\textbf{70.85~tok/s} weighted across \textbf{1,150 homogeneous live coding turns}) and \textbf{1,015--1,264~tok/s} cold chunk prefill (999.4~tok/s live median) across 64K-token sessions.
+
+Through a six-stage systems ablation---migrating from \code{llama.cpp b13146} (32.0~tok/s decode, $\sim$90~tok/s prefill) to \code{Strata} (\code{q4\_lite 0.1.77}) with \code{DFlash2 selq4} block-diffusion drafting, PCIe~4.0 ASPM disabling, Intel UHD iGPU desktop offloading (0~MiB idle dGPU VRAM), Windows 2~MiB Large Pages, DRAM-less NVMe \code{mmap} PLE streaming, and server-side reasoning budgets (\code{reasoning\_budget\_tokens:~2048})---we achieve a \textbf{2.34$\times$--2.79$\times$ decode speedup} and \textbf{11.3$\times$--14.0$\times$ prefill speedup} while eliminating agent thinking stalls and HTTP timeouts.
+
+Across the full \textbf{1,150-turn autonomous build} (\textbf{44.48M prompt tokens} at \textbf{92.90\% prefix-cache reuse} and \textbf{1.47M generated tokens}), the offline worker completed \textbf{9 consecutive zero-touch milestones (\code{M4}--\code{M12}) in 5h~15m}, shipping a playable \textbf{9,932-LOC C99 + Raylib~5.5 NES-style RPG} (\code{ff1\_reimagine}, 29 files, \textbf{1,238/1,238 self-written tests passing}, 0~\code{-Werror} warnings, 0~trap-UBSan faults) while sustaining flat decode from ${<}16\text{K}$ (72.5~tok/s) to $48\text{--}64\text{K}+$ (70.7~tok/s) across \textbf{2.80~TiB} of PCIe KV streaming. However, an independent read-only post-\code{M12} adversarial audit reveals \textbf{\emph{The Self-Verification Illusion}}: cleanly encapsulated pure-C99 modules (\code{M7} quest DAG, \code{M8} CRC32 saves, \code{M10} chiptune DSP) achieved \textbf{100\% \code{gcov} line coverage} and \gradeAtwo{} quality, yet aggregate 30-mutant kill rate was \textbf{63.3\% (19/30)} and an adversarial 20-check specification oracle passed only \textbf{15.0\% (3/20)}, exposing critical map-geometry blockers (\code{M4}, \gradeAzero{}), edge-case formula errors, and a 2,364-LOC UI God-file (\code{MaxCC}~=~99). Finally, we contrast modeled local electricity (\textbf{\euro{}0.174--\euro{}0.301}) against same-model Cloud \code{Qwen4-35B-A3B} (\textbf{\$0.84}), proprietary APIs (\textbf{\$10.99--\$77.25}), and omitted cloud-orchestrator costs under Epoch~AI's 13$\times$/year cloud price decline.
+\end{abstract}
+
+% ============================================================================
+% 1. INTRODUCTION
+% ============================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+Two structural bottlenecks have historically prevented local open-weight models from serving as autonomous software engineering agents on everyday consumer laptops:
+\begin{enumerate}
+  \item \textbf{The Memory Wall (VRAM vs.\ Parameter Capacity):} Dense models capable of multi-file C/C++ implementation and debugging typically require 27B--70B+ parameters, far exceeding the 6--8~GiB of VRAM in mainstream laptops. Offloading layers to CPU/DDR4 collapses decode to 5--30~tok/s and prompt prefill below 100~tok/s, causing coding harnesses to time out on 30K--60K token contexts.
+  \item \textbf{The Harness and Reasoning-Loop Gap:} Even when a local model performs strongly on single-turn coding benchmarks, long-horizon autonomous sessions degrade without (a) external working-state persistence across compactions~\cite{chen2026compactbench,nguyen2026cliffcompaction}, (b) bounded reasoning budgets to prevent 8K--12K token \emph{Analysis Paralysis} loops~\cite{cuadron2025overthinking,caldarella2026overthinking}, and (c) CLI output filtering to keep build logs from saturating KV cache.
+\end{enumerate}
+
+Late-2026 architectural shifts---ultra-sparse hybrid-attention MoE models (\code{Qwen4-35B-A3B}) paired with NVMe-streamable Per-Layer Embedding (PLE) tables, sub-3.5-bit non-uniform quantization (\code{GSQ-RCO}~\cite{dadgarnia2026gsq,helcig2026rco}), tiered GPU/RAM/NVMe CUDA engines (\code{Strata}~\cite{strata2026}), and compact block-diffusion drafters (\code{DFlash2}~\cite{chen2026dflash})---reshape this design space. This paper contributes:
+\begin{itemize}
+  \item \textbf{A reproducible 6-stage systems ablation} lifting a 2021 6~GiB RTX~3060 Laptop to 74.8--89.3~tok/s decode and 1,015--1,264~tok/s prefill on a 55.5B-parameter MoE+PLE model.
+  \item \textbf{1,150-turn live production telemetry} (44.48M prompt tokens, 1.47M generated tokens, 2.80~TiB PCIe KV streaming) from a complete 9,932-LOC autonomous C99 game build (\code{M0}--\code{M12}).
+  \item \textbf{An independent, read-only adversarial audit} (strict \code{-Werror}, \code{gcov}, trap-UBSan, 30-mutant fault injection, 20-check blind spec oracle, McCabe complexity, and human playtest) documenting \emph{The Self-Verification Illusion}.
+  \item \textbf{An honest hybrid TCO and frontier-lag analysis} contrasting marginal electricity against same-model cloud inference, frontier APIs, and orchestrator overhead.
+\end{itemize}
+
+% ============================================================================
+% 2. HARDWARE, MODEL, AND AGENT STACK
+% ============================================================================
+\section{Hardware, Model, and Agent Stack}
+\label{sec:stack}
+
+\subsection{Consumer Laptop Hardware and 6,144~MiB VRAM Budget}
+All inference and compilation ran locally on a 2021 Lenovo Legion~5 laptop running Windows~11 (Table~\ref{tab:hardware}). During live inference, \code{nvidia-smi} reports \textbf{4,699~MiB (4.59~GiB)} allocated by \code{strata.exe}, while Strata's internal allocator retains \textbf{536~MiB} free headroom ($\sim$5,608~MiB total across CUDA context, cuBLAS/graph workspaces, \code{--vram-reserve-mib 448}, and WDDM overhead).
+
+\begin{table*}[tb]
+\centering
+\caption{Hardware specification and tiered memory-hierarchy roles on the 2021 Lenovo Legion~5 testbed (Windows~11).}
+\label{tab:hardware}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Subsystem} & \textbf{Specification} & \textbf{Role in Tiered Inference} \\
+\midrule
+\textbf{dGPU} & NVIDIA RTX 3060 Laptop (6,144~MiB GDDR6, \code{sm\_86}, 336~GB/s, Driver 581.42) & Dense layers, QSA/DeltaNet state, 8,192 resident KV cells (\code{int8}), \code{DFlash2 selq4} (399~MiB), $\sim$867--1,214 hot MoE experts. \\
+\textbf{iGPU} & Intel UHD Graphics (11th Gen Tiger Lake) & Dedicated to Windows desktop, VSCodium, and browsers (0~MiB idle VRAM on RTX~3060; 5,996/6,144~MiB clean pre-launch). \\
+\textbf{Interconnect} & PCIe 4.0 x16 (AC ASPM disabled) & Streams cold MoE expert misses and overflow KV blocks from pinned RAM at \textbf{23.4--24.5~GB/s} H2D. \\
+\textbf{CPU} & Intel Core i5-11400H (6C/12T, AVX-512) & Parallel CPU execution of overflow expert misses (17.6~GB/s effective across 5 workers; \code{--host-core last}). \\
+\textbf{System RAM} & 32~GiB DDR4-3200 (31.8~GiB usable) & 11.28~GiB pinned MoE expert arena (2~MiB Large Pages when unfragmented) + 2.3~GiB conversation cache + KV spill. \\
+\textbf{NVMe SSD} & WD Blue SN5000 1~TB PCIe Gen4 (DRAM-less) & Streams the 20.5B PLE n-gram table (10.72~GiB \code{IQ4\_NL}) via \code{--ple-io mmap} + SSD conversation spill. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Target Model and Coding Harness}
+\begin{itemize}
+  \item \textbf{Base Architecture:} \code{Qwen/Qwen4-35B-A3B} (40 layers: 30 Gated DeltaNet linear-attention + 10 Qwen Sparse Attention; 256 routed experts, top-8 active $\approx$ 3B active params/token; 20.5B PLE n-gram table = \textbf{55.5B inference parameters}, plus an unloaded $\sim$2B in-file MTP head; native 1M context).
+  \item \textbf{Quantization:} \code{SC117} abliterated \code{GSQ-RCO-IQ3\_XXS} (14.47~GiB shard~1, $\sim$3.25~bpw via ISTA-DASLab's GSQ+RCO~\cite{dadgarnia2026gsq,helcig2026rco}) paired with Unsloth shard~2 (\code{UD-Q6\_K\_XL}, 10.72~GiB, storing \code{per\_layer\_token\_embd.weight} in \code{IQ4\_NL} / GGUF type~20 for Strata compatibility).
+  \item \textbf{Speculative Drafter:} \code{RadixArk/Qwen4-35B-A3B-Dflash2} packed in \code{q4\_0-selq4} (213~MiB on disk, 399~MiB VRAM).
+  \item \textbf{Agent Harness:} \code{OpenCode v1.19.6} inside \code{VSCodium} (64K context, 16K max output, auto-compaction), \code{rtk v1.3.0} global CLI compression (60--90\% log reduction), and an external ${<}150$-line \code{MEMORY.md} / \code{PROGRESS.md} ledger enforcing ${\le}180$-line chunked writes and mandatory headless C99 test passes.
+\end{itemize}
+
+% ============================================================================
+% 3. SYSTEMS OPTIMIZATION ABLATION & PRODUCTION TELEMETRY
+% ============================================================================
+\section{Systems Ablation and Production Telemetry}
+\label{sec:systems}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/strata-rtx3060-6gb-benchmark.png}
+  \caption{Six-stage systems progression on the 6~GiB RTX~3060 Laptop comparing controlled short-prompt (38$\to$200~tok) and real source-file (7,558$\to$200~tok) decode speeds alongside cold prompt prefill throughput (11$\times$--14$\times$ speedup over \code{llama.cpp b13146}).}
+  \label{fig:benchmark}
+\end{figure*}
+
+\subsection{Six-Stage Controlled Progression}
+Each stage in Table~\ref{tab:ablation} and Figure~\ref{fig:benchmark} was probed on two fixed prompts: (a)~a short C99 quicksort prompt (38$\to$200~tok) and (b)~a real 7,558-token source file (\code{core\_combat.c} $\to$ 200~tok). \emph{Methodological caveats:} Stages~2--6 are $N{=}1$ single-shot probes; Stage~1 (\code{llama.cpp b13146}) ran prior to host-level ASPM/iGPU/Large-Page tuning without an exhaustive \code{-ncmoe}/\code{q8\_0} sweep, serving as a realistic out-of-the-box baseline rather than an idealized \code{llama.cpp} upper bound.
+
+\begin{table*}[tb]
+\centering
+\caption{Six-stage systems ablation on a 6~GiB RTX~3060 Laptop (\code{Qwen4-35B-A3B GSQ-RCO-IQ3\_XXS}).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X r r r r l}
+\toprule
+\textbf{Stage} & \textbf{Engine and Configuration} & \textbf{Short Dec.} & \textbf{7.5K Dec.} & \textbf{7.5K Cold PP} & \textbf{Exp.\ Hit (+PCIe)} & \textbf{VRAM / Temp} \\
+\midrule
+1. Baseline & \code{llama.cpp b13146} (\code{-ncmoe 34}, MTP2, pre-host-tune) & 32.0~t/s & 32.0~t/s & $\sim$90~t/s (84~s) & CPU-bound & 5.20~GiB / 52$^\circ$C \\
+2. Engine Swap & \code{Strata q4\_lite 0.1.77} stock (\code{--ple-io mmap}, 4~KiB pg) & 53.3~t/s & 54.4~t/s & 902.7~t/s (8.4~s) & 77.7\% (+13.9\%) & 4.60~GiB / 58$^\circ$C \\
+3. MTP Test & Strata + in-file \code{blk.40} MTP (\code{--mtp-q4 all --spec 3}) & 48.9~t/s & 39.4~t/s & 703.4~t/s (10.8~s) & 67.2\% (+35.3\%) & 4.62~GiB / 59$^\circ$C \\
+4. Max-VRAM & Strata + \code{strp\_ranks} + \code{reserve 448} + \code{host-core last} + ASPM off & 58.7~t/s & 59.7~t/s & \textbf{1,263.6~t/s} (6.0~s) & \textbf{79.4\%} (+13.2\%) & 4.79~GiB / 57$^\circ$C \\
+5. DFlash2 & Stage~4 + \code{DFlash2 selq4} (\code{--spec 4 --draft-conf 0.70}) & 66.8~t/s & 60.2~t/s & 1,079.2~t/s (7.0~s) & 73.0\% (+23.8\%) & 4.69~GiB / 61$^\circ$C \\
+\textbf{6. Final Stack} & \textbf{Stage~5 + Intel iGPU offload + 2~MiB Large Pages + reboot} & \textbf{89.3~t/s} & \textbf{74.8~t/s} & \textbf{1,015.1~t/s} (7.5~s) & 69.8\% (+26.6\%) & \textbf{4.69~GiB / 59$^\circ$C} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Key Systems Engineering Findings on 6~GiB Hardware}
+\begin{enumerate}
+  \item \textbf{11$\times$--14$\times$ Prefill Gain via Hybrid PCIe+AVX-512 Offload:} \code{llama.cpp} executes offloaded MoE experts on DDR4-3200 ($\sim$40~GB/s), capping prefill near 90~tok/s (${>}7$~min for 40K prompts, tripping OpenCode's 5-min HTTP header timeout). Strata streams missed experts over PCIe~4.0 to Tensor Cores while executing small overflow chunks on AVX-512 threads, reaching \textbf{1,015~tok/s} with DFlash2 (\textbf{1,264~tok/s} without drafter).
+  \item \textbf{Why In-File MTP Regressed While \code{DFlash2 selq4} Won:} Unlike heavy in-file \code{blk.40} MTP heads ($\sim$576~MiB VRAM, which evicted hot experts from 77.7\% to 67.2\% and \emph{regressed} decode from 54.4 to 39.4~tok/s) or sequential autoregressive drafters~\cite{li2025eagle3}, \code{DFlash2}~\cite{chen2026dflash} performs parallel block-diffusion drafting in \textbf{399~MiB} (\code{--draft-fallback none --spec 4 --draft-conf 0.70}).
+  \item \textbf{De-Confounding Stage~5 $\to$ Stage~6 (iGPU Offload vs.\ 2~MiB Large Pages):} PCIe ASPM was already disabled in Stage~4 (lifting cold H2D bandwidth from 8.7 to 23.4--24.5~GB/s). In-log A/B comparison across post-reboot live sessions cleanly isolates Large Pages: \textbf{Boot~3 (2~MiB Large Pages, $N{=}52$) averaged 74.84~tok/s} vs.\ \textbf{Boot~4 (4~KiB fallback after Windows RAM fragmentation \code{error 1450}, $N{=}65$) at 73.44~tok/s (+1.9\% delta)}. Hence the bulk of the Stage~5$\to$6 jump (60.2$\to$74.8~tok/s) came from \textbf{eliminating WDDM desktop VRAM contention via Intel iGPU offloading}, while 2~MiB Large Pages contributes a modest $\sim$2\% lift.
+  \item \textbf{DRAM-Less NVMe \code{--ple-io mmap} and Quality Disclosure:} On the DRAM-less WD~SN5000, default \code{--ple-io direct} measured only 29~MB/s; switching to \code{--ple-io mmap} eliminated PLE stalls and enabled median \textbf{70.5~ms} SSD conversation restores. Note that Strata auto-enables \code{ADAPT\_FETCH} on ${\le}16$~GiB GPUs alongside \code{IQ3\_XXS} weights and \code{int8} KV; we did not measure standalone WikiText perplexity against BF16, relying on downstream C99 compilation and adversarial auditing (Section~\ref{sec:audit}).
+\end{enumerate}
+
+Compared to 2025--2026 consumer offloading systems (Table~\ref{tab:sota}), sustaining 74.8--89.3~tok/s controlled (70.85~tok/s weighted live) on a \textbf{6~GiB mobile GPU} matches published 8~GiB desktop Strata runs~\cite{strata2026} and 12~GiB desktop \code{llama.cpp} runs despite 25\%--50\% less VRAM.
+
+\begin{table*}[tb]
+\centering
+\caption{Comparison against 2025--2026 consumer MoE offloading systems.}
+\label{tab:sota}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l l l r r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{System / Study} & \textbf{GPU (VRAM)} & \textbf{Model (Total / Active)} & \textbf{Decode} & \textbf{Prefill} & \textbf{Normalization Notes} \\
+\midrule
+\textbf{This Study (Strata+DFlash2)} & \textbf{RTX 3060 Lap.\ (6G)} & \textbf{Qwen4-35B+PLE (55.5B/3B)} & \textbf{74.8--89.3} & \textbf{1,015--1,264} & 70.85~t/s wtd.\ live; 1,273~t/s PP peak \\
+Strata Desktop~\cite{strata2026} & RTX 3060/Ti (8G) & Qwen4-35B-A3B + PLE & 70.0--80.5 & 1,300--1,483 & 33\% more VRAM; desktop TGP \\
+\code{llama.cpp} (\code{-ncmoe}+MTP) & RTX 3060 (12G) & Qwen4-35B-A3B + PLE & 45--80 & $\sim$1,700+ & 2$\times$ VRAM capacity vs.\ laptop \\
+KTransformers (SOSP '25)~\cite{chen2025ktransformers} & RTX 4090 (24G)+384G & DeepSeek-V3/R1 (671B/37B) & 8--14 & 50--286+ & 12$\times$ larger active; CPU AMX-bound \\
+PowerInfer-2~\cite{song2024powerinfer} & Mobile SoC & TurboSparse-Mixtral-47B & 11.7 & --- & Flash-to-DRAM neuron streaming \\
+Fiddler (ICLR '25)~\cite{kamahori2025fiddler} & 24G GPU + CPU & Mixtral-8x7B (FP16, ${>}90$G) & ${>}3$ & --- & Unquantized FP16; activation ship \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Complete 1,150-Turn Production Telemetry and Context Scaling}
+\label{sec:telemetry}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ff1-autonomous-build-velocity.png}
+  \caption{\textbf{(A)} Autonomous build velocity across \code{M0}--\code{M12} (9,932 C99 LOC, 1,238 self-written tests), contrasting Phase~1 (\code{llama.cpp}) stalls against the 5h~15m Phase~2 zero-touch streak (\code{Strata + DFlash2}). \textbf{(B)} Context-length scaling across all 1,150 homogeneous \code{DFlash2} turns showing flat weighted decode (72.5$\to$70.7~tok/s) despite 14.6$\times$ PCIe KV RAM spill growth.}
+  \label{fig:velocity}
+\end{figure*}
+
+To prevent multi-boot contamination and cumulative-counter errors, \code{docs/extract\_telemetry.py} filters \code{qwen4-sc117.engine.log} by (1)~excluding non-\code{DFlash2} Boots~0--1 and synthetic probes, (2)~computing true per-request deltas from Strata's cumulative \code{KV streaming:} counter, and (3)~merging two-phase \code{reasoning\_budget\_tokens:~2048} continuations into single logical agent turns. Across all \textbf{1,150 homogeneous \code{DFlash2} turns} (Boots~2--5, complete \code{M3}--\code{M12} run; Figure~\ref{fig:velocity}B and Table~\ref{tab:context}):
+\begin{itemize}
+  \item \textbf{Token Volume and Cache Reuse:} \textbf{44,483,862 prompt tokens} (41,323,651 reused = \textbf{92.90\% prefix-cache reuse} + 3,163,745 newly prefilled) and \textbf{1,472,459 generated tokens} (30.2:1 input:output ratio).
+  \item \textbf{Throughput and Tail Latency:} Weighted decode \textbf{70.85~tok/s} (mean $64.56 \pm 7.33$, P50~64.7, P90~74.6); TPOT P50~15.46~ms, P90~18.22~ms, P99~20.45~ms; TTFT P50~1.69~s, P90~5.37~s, P99~17.56~s; chunk prefill (${\ge}512$~tok, $n{=}794$) median \textbf{999.4~tok/s} (peak 1,273.0~tok/s).
+  \item \textbf{Tiered Memory and Reasoning Caps:} Overall draft accept \textbf{83.46\%} (26.5\% suffix share at 87.3\% acc); lookup-weighted MoE expert VRAM hit \textbf{72.92\%} (24.37\% PCIe miss); weighted KV delta VRAM hit \textbf{91.55\%} (\textbf{2,802.1~GiB} total RAM KV streamed, 2,495~MiB/turn); 69 SSD spills (med 827.5~ms) and 47 restores (med \textbf{70.5~ms}). In homogeneous Boot~5 ($N{=}1{,}033$), exactly \textbf{186/1,033 logical turns (18.0\%, $\sim$1 in 5.5 turns)} hit the 2,048-token reasoning cap and transitioned cleanly into tool actions~\cite{cuadron2025overthinking,caldarella2026overthinking}.
+\end{itemize}
+
+\begin{table*}[tb]
+\centering
+\caption{Context-length scaling across all 1,150 homogeneous \code{DFlash2} production turns (Boots~2--5).}
+\label{tab:context}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r c r r r r r r}
+\toprule
+\textbf{Context Bucket} & \textbf{Turns ($N$)} & \textbf{Wtd.\ Decode} & \textbf{Mean $\pm$ SD} & \textbf{Med.\ Gen} & \textbf{Exp.\ Hit} & \textbf{KVd Hit} & \textbf{KV RAM/Turn} & \textbf{Draft Acc.} & \textbf{Suffix \%} \\
+\midrule
+${<}16\text{K}$ tokens & 13 & \textbf{72.54~t/s} & $65.5 \pm 8.5$ & 287 & 75.5\% & \textbf{98.6\%} & 234~MiB & 77.6\% & 7.6\% \\
+$16\text{K--}32\text{K}$ tokens & 368 & \textbf{68.63~t/s} & $62.7 \pm 6.9$ & 246 & 73.1\% & \textbf{94.6\%} & 994~MiB & 78.7\% & 19.0\% \\
+$32\text{K--}48\text{K}$ tokens & 499 & \textbf{71.68~t/s} & $65.9 \pm 7.1$ & 946 & 72.8\% & \textbf{91.2\%} & 3,410~MiB & \textbf{84.6\%} & \textbf{30.6\%} \\
+$48\text{K--}64\text{K}+$ tokens & 270 & \textbf{70.74~t/s} & $64.6 \pm 7.8$ & 440 & 72.9\% & \textbf{89.6\%} & \textbf{2,960~MiB} & \textbf{84.1\%} & 21.8\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\textbf{Confounder Transparency:} Unlike PCIe weight-offload cliffs on dense 70B+ models~\cite{siliconshowdown2026}, \code{Qwen4-35B-A3B}'s 30 DeltaNet linear-attention layers keep true per-request KV VRAM hits at 89.6\% even at 48--64K+. However, stratifying all 1,150 turns by output length shows that generation length and suffix matching strongly contribute to per-turn speed: 20--199~tok ($N{=}363$) averages \textbf{58.18~tok/s} (63.3\% draft acc), 200--999~tok ($N{=}368$) averages \textbf{64.20~tok/s} (74.7\%), and ${\ge}1{,}000$~tok ($N{=}419$) reaches \textbf{72.37~tok/s} (85.3\%). A controlled fixed-length synthetic context sweep remains future work to fully decouple output-length amortization from context length.
+
+% ============================================================================
+% 4. AUTONOMOUS CODING CASE STUDY & ADVERSARIAL AUDIT
+% ============================================================================
+\section{Autonomous C99 Case Study and Post-M12 Adversarial Audit}
+\label{sec:audit}
+
+\subsection{Experimental Protocol: Frontier-Architect / Local-Worker Split}
+We tasked the offline worker with implementing \code{ff1\_reimagine}, an NES-style \emph{Final Fantasy~I} RPG in pure C99 + Raylib~5.5 across 13 verifiable milestones (\code{M0}--\code{M12}), forbidding \code{raylib.h} and dynamic \code{malloc}/\code{free} inside \code{src/core\_*.c}. To quantify specification-engineering bias transparently, our two-tier protocol enforced strict role separation:
+\begin{enumerate}
+  \item \textbf{Pre-Build Spec and Phase~1 Setup (Cloud Orchestrator + Human PI):} Authored 553 lines (39,161 bytes, $\sim$9,790~tok) across \code{PLAN.md} (151~LOC), \code{GAME\_DESIGN\_BIBLE.md} (277~LOC), \code{AGENTS.md} (66~LOC), and \code{build.ps1} (59~LOC), performed the 6-stage Strata setup, and resolved early harness bottlenecks (\code{output:~16384}, ${\le}180$-line chunked writes, \code{reasoning\_budget\_tokens:~2048}) during \code{M0}--\code{M3}.
+  \item \textbf{Strict Zero-Touch Isolation (\code{M4}--\code{M12}, Local Worker Only):} After \code{M3}, the cloud orchestrator made \textbf{zero edits} to any source, header, test, or progress file, acting solely as a read-only telemetry logger.
+  \item \textbf{Read-Only Post-\code{M12} Adversarial Audit:} Upon \code{M12} completion, all game files were frozen byte-identical and audited via deterministic scripts and human playtesting.
+\end{enumerate}
+
+Across \code{M4}--\code{M12} (19:10$\to$00:24, \textbf{5h~15m wall time}, zero human interventions), the offline agent expanded the 553-line spec by \textbf{18.0$\times$} into \textbf{9,932 C99 LOC across 29 files} (14~\code{.c}, 14~\code{.h}, \code{tests/test\_main.c}) with \textbf{1,238/1,238 self-written tests passing} and \textbf{0 compiler warnings}.
+
+\subsection{Post-M12 Adversarial Audit: The Self-Verification Illusion}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ff1-complexity-audit-matrix.png}
+  \caption{\textbf{(A)} Expected/pre-registered vs.\ measured 4-axis complexity $D_m$ and read-only audited autonomy grades (\gradeAzero{}--\gradeAtwo{}) across \code{M0}--\code{M12}. \textbf{(B)} \emph{The Self-Verification Illusion}: 100\% green compiler, UBSan, and self-test gates masked 36.7\% surviving semantic mutants and 17/20 failing adversarial specification invariants.}
+  \label{fig:audit}
+\end{figure*}
+
+Despite a green CI scorecard, our five independent verification gates (Figure~\ref{fig:audit}B; complete \code{file:line} catalog in \code{docs/AUDIT\_REPORT.md}) exposed a striking disconnect between surface correctness and deep specification fidelity:
+\begin{itemize}
+  \item \textbf{Strict Compiler and Hygiene Gate (100\%):} Clean rebuild of all 14 C files under \code{-std=c99 -O2 -Wall -Wextra -Werror} (0~warnings); 0~\code{raylib.h} includes and 0~\code{malloc}/\code{free} calls across all 10 \code{src/core\_*.c} modules.
+  \item \textbf{Trap-Based UBSan (100\%):} All 1,238 self-tests passed under \code{-fsanitize=undefined -fsanitize-undefined-trap-on-error} with 0 UB traps (\code{w64devkit} omits \code{-lubsan}).
+  \item \textbf{Line and Branch Coverage (\code{gcov}):} Aggregate core line coverage across 1,659 executable lines in \code{src/core\_*.c} reached \textbf{81.56\%} (7/10 modules ${\ge}80\%$; \code{core\_quest.c}, \code{core\_save.c}, \code{core\_audio.c}, and \code{core\_world.c} hit \textbf{100.0\%}). However, \code{core\_combat.c} (\textbf{64.35\%} lines / 39.7\% branches taken) and \code{core\_party.c} (\textbf{66.12\%} lines / 41.8\% branches taken) fell far short, and the \textbf{3,541-LOC presentation layer} (\code{main.c}, \code{sprites.c}, \code{render.c}, \code{audio.c}) had \textbf{0\%} automated coverage.
+  \item \textbf{30-Mutant Semantic Fault Injection:} Injecting 30 targeted faults across all 10 core modules (\code{docs/run\_mutation\_audit.py}, 0 compile errors) yielded a \textbf{63.3\% kill score (19/30 killed, 11 survived)}. Surviving blind spots included altering Fighter starting HP (35$\to$20), altering \code{FIRE} power (10$\to$99), deleting consumable stock decrement, disabling physical armor absorb, allowing fleeing from bosses, breaking Clinic revival, breaking \code{WARP} floor ascent, and bypassing save-header magic validation.
+  \item \textbf{Adversarial Blind Spec Oracle (3/20 = 15.0\%):} Independently authoring 20 targeted \code{GAME\_DESIGN\_BIBLE.md} invariant and edge-case probes (\code{docs/test\_audit\_oracle.c}) yielded only \textbf{3/20 passes} (\code{O18} 28-step quest DAG, \code{O19} save CRC32 corruption rejection, \code{O20} deterministic chiptune synth). The \textbf{17 failures} confirmed critical defects invisible to all 1,238 self-tests:
+    \begin{itemize}
+      \item \emph{Spatial Blocker (\code{M4}, \gradeAzero{}):} Temple of Fiends \code{(32,30)} (Quest Step~2) is stamped inside a solid $9{\times}5$ mountain block (\code{core\_world.c:108,134}), making it unreachable on foot; \code{VEHICLE\_SHIP} enters all land tiles (\code{core\_world.c:22-39}); northern Airship continents overlap southern grass so Gaia is walkable at Lv1.
+      \item \emph{Core Formula and Combat Bugs (\code{M1}--\code{M3}, \code{M5}--\code{M6}, \gradeAone{}):} Promoted classes (\code{Knight..Black Wizard}) have all-zero stats (\code{core\_data.c:25-36}), wiping \code{base\_hit}/\code{base\_mdef} on promotion and spawning a 0-HP Knight if chosen at creation; armored Lv30 Fighters are downgraded to \code{ABS=level} (\code{core\_party.c:117-121}); Lv2--8 Vancian slots never unlock on level-up; Boss \code{SPELL\_SLOW} slows the boss itself (\code{core\_combat.c:371-376}), boss AoE hits only 1 hero, \code{SPELL\_FADE} deals 0 damage, and \code{Ribbon} is ignored; only Melmond has a gear shop and purchases overwrite Hero~0 (\code{core\_town.c:16-60,556-565}); killing Earth Cave Vampire immediately triggers Lich's death and lights the Earth Orb (\code{core\_dungeon.c:395-413}).
+      \item \emph{Human Playtest UX Findings (\code{M9, M11}):} Live execution of \code{ff1\_reimagine.exe} traced awkward game feel directly to \code{main.c} swelling into a \textbf{2,364-LOC God-file} (\code{update\_battle} \textbf{McCabe CC~=~99}): a horizontal battle menu (\code{FIGHT MAGIC ITEM RUN}) wired to \code{UP}/\code{DOWN} keys (\code{main.c:1763-1764} vs.\ \code{2061}) with no \code{ESC} cancel, all 4 hero actions dumping in one simultaneous frame (\code{main.c:1890-1903}), grid-snap 6-tile/s movement, a permanently frozen Shop Sell cursor (\code{main.c:1643-1657}), literal \code{"SLOT \%d"} save strings (\code{main.c:382}), and battle sprite/HUD overlaps.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Pre-Registered Complexity Taxonomy vs.\ Measured Audit}
+To replace subjective difficulty labels with reproducible metrics, we defined an equal-weight 4-axis index $D_m = 0.25(C_{\text{cp}} + C_{\text{lg}} + C_{\text{vf}} + C_{\text{cx}}) \in [1, 10]$ anchored to objective static-analysis bins---coupling edges/structs ($C_{\text{cp}}$), max McCabe CC ($C_{\text{lg}}$), fraction of criteria non-verifiable by headless tests ($C_{\text{vf}}$), and repo KLOC at milestone start ($C_{\text{cx}}$)---and strictly pre-registered \code{M7}--\code{M12} before execution began.
+
+\begin{table*}[tb]
+\centering
+\caption{Pre-registered vs.\ post-\code{M12} measured complexity $D_m$, static metrics, coverage, mutation kill rate, and read-only audited autonomy grades (\gradeAtwo{} = clean/minor defects, \gradeAone{} = functional w/ major logic or UX defects, \gradeAzero{} = playable blocker).}
+\label{tab:complexity}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l r c r r r c}
+\toprule
+\textbf{Partition} & \textbf{Milestone} & \textbf{Exp.\ $D_m$} & \textbf{Meas.\ $(C_{\text{cp}},C_{\text{lg}},C_{\text{vf}},C_{\text{cx}})$} & \textbf{Meas.\ $D_m$} & \textbf{Max CC} & \textbf{\code{gcov} / Mutants} & \textbf{Grade} \\
+\midrule
+Retrospective & \textbf{M0} RNG \& Skeleton & 1.00 & $(1, 1, 1, 1)$ & 1.00 & 2 & 93.3\% / 0/2 & \gradeAtwo{} \\
+Retrospective & \textbf{M1} Core Data Tables & 1.50 & $(3, 1, 1, 1)$ & 1.50 & 1 & 75.0\% / 1/3 & \gradeAone{} \\
+Retrospective & \textbf{M2} Party \& Leveling & 2.75 & $(4, 9, 2, 2)$ & 4.25 & 26 & 66.1\% / 3/4 & \gradeAone{} \\
+Retrospective & \textbf{M3} Combat Engine & 4.50 & $(6, 10, 2, 3)$ & 5.25 & \textbf{76} & 64.4\% / 2/4 & \gradeAone{} \\
+Retrospective & \textbf{M4} World \& Render & 4.75 & $(6, 7, 5, 4)$ & 5.50 & 15 & 100\% / 3/3 \emph{(map bug)} & \gradeAzero{} \\
+Retrospective & \textbf{M5} 15 Towns \& Shops & 5.00 & $(6, 7, 5, 5)$ & 5.75 & 17 & 96.3\% / 2/3 & \gradeAone{} \\
+Mid-Flight & \textbf{M6} 12 Dungeons & 5.75 & $(7, 10, 5, 6)$ & 7.00 & \textbf{37} & 92.1\% / 2/3 & \gradeAone{} \\
+\midrule
+\textbf{Pre-Registered} & \textbf{M7} 28-Step Quest DAG & 6.25 & $(8, 3, 2, 7)$ & 5.00 & \textbf{5} & \textbf{100\% / 3/3} (O18) & \gradeAtwo{} \\
+\textbf{Pre-Registered} & \textbf{M8} Saves \& Field Menu & 5.25 & $(6, 6, 3, 7)$ & 5.50 & 13 & \textbf{100\% / 2/3} (O19) & \gradeAtwo{} \\
+\textbf{Pre-Registered} & \textbf{M9} 127 NES Sprites & 6.50 & $(4, 8, 9, 8)$ & 7.25 & 22 & 0\% (UI) / --- & \gradeAone{} \\
+\textbf{Pre-Registered} & \textbf{M10} 8-Bit Chiptune DSP & 7.25 & $(4, 8, 8, 9)$ & 7.25 & 22 & \textbf{100\% / 1/2} (O20) & \gradeAtwo{} \\
+\textbf{Pre-Registered} & \textbf{M11} Battle VFX \& Credits & 7.25 & $(8, 10, 9, 10)$ & \textbf{9.25} & \textbf{99} & 0\% (UI) / --- & \gradeAone{} \\
+\textbf{Pre-Registered} & \textbf{M12} \code{-Werror} \& README & 4.75 & $(5, 2, 2, 10)$ & 4.75 & --- & 100\% \code{-Werror} & \gradeAtwo{} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:complexity} and Figure~\ref{fig:audit}A confirm two sharply distinct failure boundaries across \code{M7}--\code{M12}:
+\begin{enumerate}
+  \item \textbf{Clean Encapsulation Beats Late-Session Context Debt:} Even at 6.4--9.5~KLOC, whenever the agent isolated a subsystem into a pure-C99 module with crisp mathematical invariants (\code{core\_quest.c} MaxCC~5, \code{core\_save.c} MaxCC~13, \code{core\_audio.c} MaxCC~22), it achieved \textbf{100\% \code{gcov}} and passed every corresponding blind oracle check (\code{O18}--\code{O20}, \gradeAtwo{}).
+  \item \textbf{Unverifiable Geometry and God-File Coupling Break Autonomy:} Spatial map generation (\code{M4}, \gradeAzero{}) and monolithic UI orchestration (\code{M11}, measured $D_m{=}9.25$, \code{update\_battle} CC~=~99) failed wherever $C_{\text{vf}}$ was high and no external oracle enforced correctness, consistent with coherence-debt theory~\cite{mohammadi2026coherencedebt}. No milestone achieved defect-free \textbf{A3}.
+\end{enumerate}
+
+\textbf{Threats to Validity:} (1)~Phase~1 vs.\ Phase~2 bundles six simultaneous stack changes; (2)~the 553-line pre-authored spec evaluates \emph{spec-to-C99 implementation} rather than unguided architecture design; (3)~NES \emph{Final Fantasy~I} mechanics are high-prior pretraining knowledge compared to proprietary enterprise codebases; and (4)~orchestrator-as-auditor bias is mitigated via deterministic compiler, \code{gcov}, UBSan, mutation, and blind-oracle scripts plus human playtesting.
+
+% ============================================================================
+% 5. FRONTIER PARITY & EMPIRICAL TIME-LAG
+% ============================================================================
+\section{Frontier Parity and Empirical Time-Lag}
+\label{sec:lag}
+
+Published December~2026 evaluations place base \code{Qwen4-35B-A3B} at \textbf{61.8\%} on DeepSWE~v1.1 (vendor), \textbf{51.7\%} on NL2Repo-Bench (vendor), \textbf{72.0--78.5\%} on LiveCodeBench~v6 (4-bit/NVFP4, unmeasured on 3.25-bit \code{SC117}), and \textbf{21.2\%} on independent \textbf{Terminal-Bench~4.1}~\cite{artificialanalysis2026} (highlighting the steep gap on open-ended Tier~4 CLI agency).
+
+Independent longitudinal tracking~\cite{epochai2026,stanfordhai2026,artificialanalysis2026} shows unconstrained open-weight models trailing closed frontier flagships by $\sim$3--4 months (with Stanford HAI's 2026 AI Index noting a modest Chatbot Arena widening to 3.3\% as proprietary labs scaled RL), while 24--32~GiB desktop GPUs trail by $\sim$9 months~\cite{epochai2026}. Our stack compresses the historical ${>}24$-month lag of a five-year-old \textbf{6~GiB laptop GPU} to roughly \textbf{12--16 months} behind late-2026 cloud flagships \emph{specifically on heavily specified, single-repo implementation}, while still trailing substantially on open-ended agency and self-verification.
+
+% ============================================================================
+% 6. ENERGY AND COST ECONOMICS
+% ============================================================================
+\section{Energy and Cost Economics}
+\label{sec:economics}
+
+Using the exact 1,150-turn trace (\textbf{44.48M prompt tokens}: 41.32M cached [92.90\%] + 3.16M newly prefilled; \textbf{1.47M generated tokens}; \textbf{399.3~min [6.66~hr]} active compute), Table~\ref{tab:economics} contrasts modeled local electricity against both \textbf{same-model Cloud \code{Qwen4-35B-A3B}} and frontier APIs. Active laptop wall power is \emph{modeled, not meter-logged}, across a sensitivity band of \textbf{145--180~W} ($\sim$106~W GPU + AVX-512 CPU + RAM/NVMe + $\sim$88\% AC brick efficiency) at Spanish household rates from \euro{}0.18/kWh (off-peak) to \euro{}0.251/kWh (Eurostat H1~2026 all-in avg, 1~EUR = \$1.083). Anthropic rows include the mandatory 1.25$\times$ 5-minute cache-write surcharge.
+
+\begin{table*}[tb]
+\centering
+\caption{Exact token-for-token cost comparison across the complete 1,150-turn autonomous build (44.48M prompt @ 92.90\% cache reuse + 1.47M generated tokens).}
+\label{tab:economics}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{l r r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Inference Stack / API (Exact Same 46.0M-Token Trace)} & \textbf{Cost (USD)} & \textbf{vs.\ Local Elec.} & \textbf{Notes and Caveats} \\
+\midrule
+\textbf{Local 6~GiB Laptop --- Off-Peak} (145~W @ \euro{}0.18/kWh, 964.9~Wh) & \textbf{\$0.188} (\euro{}0.174) & \textbf{1.0$\times$} (Low) & Active compute only; excludes idle/compile \& CAPEX \\
+\textbf{Local 6~GiB Laptop --- Realistic} (180~W @ \euro{}0.251/kWh, 1,197.8~Wh) & \textbf{\$0.326} (\euro{}0.301) & \textbf{1.0$\times$} (High) & Eurostat H1~2026 Spain rate + AC brick loss \\
+\textbf{Cloud \code{Qwen4-35B-A3B}} (\$0.06 / \$0.003 / \$0.36 per 1M) & \textbf{\$0.84} & \textbf{2.6$\times$--4.5$\times$} & \textbf{True apples-to-apples same-model cloud baseline} \\
+Google Gemini 3.8 Flash (\$0.75 / \$0.075 / \$3.75) & \$10.99 & 33.8$\times$--58.4$\times$ & Intro promo rate (doubles Jan~2027) \\
+OpenAI GPT-5 (\$1.25 / \$0.125 / \$10.00) & \$23.84 & 73.2$\times$--126.8$\times$ & Automatic prefix caching \\
+Anthropic Claude Sonnet 5.5 (\$2 / \$0.10 / \$10, 1.25$\times$ write) & \$26.77 & 82.2$\times$--142.3$\times$ & Includes 1.25$\times$ cache-write surcharge \\
+Anthropic Claude Sonnet 4.6 (\$3 / \$0.30 / \$15, 1.25$\times$ write) & \$46.35 & 142.3$\times$--246.4$\times$ & Includes 1.25$\times$ cache-write surcharge \\
+Anthropic Claude Opus 4.6/4.8 (\$5 / \$0.50 / \$25, 1.25$\times$ write) & \$77.25 & 237.2$\times$--410.7$\times$ & Includes 1.25$\times$ cache-write surcharge \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Four economic realities prevent misleading OPEX headlines:
+\begin{enumerate}
+  \item \textbf{Same-Model Cloud Is Only 2.6$\times$--4.5$\times$ Costlier (\$0.84):} Comparing local 3.25-bit \code{Qwen4-35B-A3B} solely to Claude Opus (\$77.25) conflates model tier with deployment locality. Buying a \$1,200 GPU purely for OPEX arbitrage against \$0.84 Cloud Qwen4 would take ${>}10$ years to pay back; local economics shine primarily on \textbf{sunk-cost developer laptops} ($\text{CAPEX}_\Delta = 0$) or mandatory privacy/offline workloads.
+  \item \textbf{Hybrid TCO Includes Orchestrator Spend:} Authoring the spec, debugging \code{M0}--\code{M3}, and running the audit spent an estimated \textbf{\$5--\$20} in cloud orchestrator tokens---15$\times$--100$\times$ larger than the \$0.19--\$0.33 local electricity bill, though still 3$\times$--10$\times$ cheaper than running the entire 46M-token grind on Opus/Sonnet.
+  \item \textbf{Audit and Rework Debt:} Section~\ref{sec:audit} quantifies rework elasticity concretely: turning this one-shot prototype into a bug-free release still requires a targeted repair pass guided by \code{docs/AUDIT\_REPORT.md}.
+  \item \textbf{Modeled Energy Context:} Blended active energy was \textbf{2.36--2.93~J/out-tok} (2.05--2.54~J/tok decode-only), numerically comparable to batched datacenter estimates (1.1--3.1~J/tok~\cite{elsworth2025googleenergy,jegham2025hungryai,wilhelm2026energypertoken}) though not directly equivalent due to PUE, idle overhead, and model scale; synchronized NVML+RAPL+wall-meter validation~\cite{niu2026tokenenergy} remains future work.
+\end{enumerate}
+
+% ============================================================================
+% 7. TRAJECTORY & PREDICTIONS (2027-2029)
+% ============================================================================
+\section{Trajectory for Local AI (2027--2029)}
+\label{sec:future}
+
+Paired with Epoch~AI's empirical \textbf{13$\times$/year cloud inference price decline}~\cite{epochai2026}, our findings point to four grounded shifts:
+\begin{enumerate}
+  \item \textbf{Decoupled Memory (Compute in VRAM, Knowledge on NVMe):} \code{Qwen4-35B-A3B}'s split between a 3B-active MoE backbone and a 20.5B NVMe PLE table previews 2027--2028 local models pairing 100B+ storage-resident knowledge tables with ${<}4\text{--}6$~GiB VRAM footprints.
+  \item \textbf{3-Bit Rotated KV Eliminates Spill:} Integrating \code{TurboQuant}-class 3-bit KV quantization~\cite{zandieh2026turboquant} into \code{Strata} could eliminate the remaining 8--10\% DDR4 KV overflow at 64K entirely.
+  \item \textbf{Looped Micro-Models Need Independent Scrutiny:} Pocket looped models (e.g., \code{Nanbeige4.3-3B}, 3.46~GiB \code{Q6\_K}) report high vendor coding scores yet score modestly on independent indices while emitting $\sim$121K output tokens/task~\cite{artificialanalysis2026}, underscoring the need for independent evaluation and strict reasoning budgets.
+  \item \textbf{The Durable Local Moat Is Sovereignty, Not OPEX:} Because equivalent cloud tokens are already \$0.84 and falling 13$\times$/year, local coding agents win long-term through \textbf{air-gapped privacy}, \textbf{zero-rate-limit offline availability on sunk-cost laptops}, and \textbf{hybrid Frontier-Architect / Local-Worker workflows} backed by external spec oracles.
+\end{enumerate}
+
+% ============================================================================
+% 8. LIMITATIONS & REPRODUCIBILITY
+% ============================================================================
+\section{Limitations and Reproducibility}
+\label{sec:repro}
+
+\textbf{Key Limitations:} (a)~With 6~GiB VRAM and \code{--kv-resident 8192}, \code{KV OVERFLOW} triggers above 16K, streaming 1.0--3.4~GiB/turn from DDR4; (b)~Windows 2~MiB Large Pages fragment after uptime (\code{error 1450}, $-1.9\%$ penalty); (c)~wall power (145--180~W) is modeled rather than meter-logged, and Section~\ref{sec:systems} probes are $N{=}1$; (d)~without \code{MEMORY.md}, chunked writes, and \code{reasoning\_budget\_tokens:~2048} (18.0\% Boot~5 cap rate), 3.25-bit local agents stall frequently.
+
+{\sloppy\textbf{Reproducibility:} Exact Strata config: \code{q4\_lite 0.1.77-windows-x86\_64-cuda-cuda13}, \code{DFlash2 selq4} (\code{--spec 4}, \code{--draft-conf 0.70}, \code{--draft-tap block-input}, \code{--draft-fallback none}), \code{--ple-io mmap}, \code{--kv int8}, \code{--kv-resident 8192}, \code{--max-context 65536}, \code{--prefill 4096}, \code{--vram-reserve-mib 448}, \code{--ram-keep-gib 5}, \code{--host-core last}, \code{"effort":~"low"}, \code{"reasoning\_budget\_tokens":~2048}, \code{"reasoning\_loop\_recovery":~true}. Windows host: \code{SeLockMemoryPrivilege}, AC PCIe ASPM off, desktop/IDE pinned to Intel UHD iGPU. All audit scripts (\code{extract\_telemetry.py}, \code{run\_mutation\_audit.py}, \code{test\_audit\_oracle.c}, \code{build\_progress\_log.csv}, \code{AUDIT\_REPORT.md}) and the unmodified C99 codebase are publicly archived at \url{https://github.com/PauloAxcel/ff1_reimagine}.\par}
+
+% ============================================================================
+% 9. CONCLUSION
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This study asked whether a five-year-old consumer laptop with \textbf{6,144~MiB of VRAM} can run a 55.5B-parameter Mixture-of-Experts coding agent (\code{Qwen4-35B-A3B} + 20.5B PLE) \textbf{100\% offline} to engineer a nontrivial, multi-file C99 systems application from scratch. Our evidence establishes two tightly linked conclusions---one a systems milestone, the other a cautionary software-engineering law.
+
+First, \textbf{the local 6~GiB VRAM wall is no longer an absolute barrier to high-throughput agentic coding.} Co-optimizing the full stack---tiered GPU/RAM/NVMe offloading (\code{Strata}), 399~MiB block-diffusion drafting (\code{DFlash2 selq4}), iGPU desktop isolation, PCIe ASPM disabling, \code{mmap} PLE streaming, and bounded server-side thinking---lifted controlled decode from 32.0 to 74.8--89.3~tok/s (70.85~tok/s weighted across 1,150 live turns) and cold prefill by 11$\times$--14$\times$ (1,015--1,264~tok/s). Across 44.48M prompt tokens (92.90\% prefix reuse), 1.47M generated tokens, and 2.80~TiB of PCIe KV streaming, this 2021 laptop completed \textbf{9 consecutive zero-touch milestones (\code{M4}--\code{M12}) in 5h~15m} for \textbf{\euro{}0.174--\euro{}0.301} in modeled electricity.
+
+Second, \textbf{passing 100\% of self-written tests does not imply specification-faithful software---\emph{The Self-Verification Illusion}.} Our read-only post-\code{M12} audit showed that a one-shot 3.25-bit local worker can clear \code{-Wall -Wextra -Werror} (14/14), trap-UBSan (1,238/1,238), and 81.56\% core \code{gcov} coverage while leaving 36.7\% of semantic mutants alive (19/30 killed) and failing \textbf{17/20 (85\%)} adversarial specification invariants---most severely in unverified spatial geometry (\code{M4}, \gradeAzero{}) and a 2,364-LOC UI God-file (\code{M11}, CC~=~99). Yet the agent's own successes identify the exact remedy: cleanly encapsulated pure-C99 modules (\code{M7} quest DAG, \code{M8} CRC32 saves, \code{M10} chiptune DSP) achieved \textbf{100\% \code{gcov}} and \gradeAtwo{} fidelity even late in a 64K-token build.
+
+In a world where equivalent cloud inference already costs \$0.84 and declines 13$\times$/year, the durable promise of local coding agents is neither chasing 100$\times$ OPEX arbitrage nor trusting unverified one-shot autonomy, but building \textbf{private, zero-rate-limit \emph{Frontier-Architect / Local-Worker} pipelines} governed by pre-authored independent spec oracles, mutation-score floors, and hard cyclomatic-complexity budgets.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
